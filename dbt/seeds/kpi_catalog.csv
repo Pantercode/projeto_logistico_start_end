@@ -1,0 +1,27 @@
+kpi_id,kpi_name,pillar,reference_date,logic,unit,direction,target,mart,column_name
+fixed_hc,Fixed HC,1. Pessoas & Presença,Data de calendário,Total de profissionais fixos contratados no dia,HC,info,,mart_kpi_daily,fixed_hc
+daily_workers_pct,% Daily Workers,1. Pessoas & Presença,Data de calendário,Diaristas / total de HCs aptos (fixos aptos + diaristas),%,lower_better,15,mart_kpi_daily,daily_workers_pct
+absenteeism_pct,% Absenteeism (presença ativa),1. Pessoas & Presença,Data de calendário,HCs trabalhando / HCs aptos — 95% = 95% do time com a bota no chão,%,higher_better,95,mart_kpi_daily,absenteeism_pct
+turnover_pct,% Turnover,1. Pessoas & Presença,Data de calendário,Desligados / (fixos + desligados),%,lower_better,0.3,mart_kpi_daily,turnover_pct
+processed_ado,Processed ADO,2. Pulso & Produtividade,Cutoff date (data do turno),Contagem de ordens com bipe de packed por data do turno (T3 22h-06h pertence ao dia em que começou),ordens,info,,mart_kpi_daily,processed_ado
+packed_productivity,Packed Productivity,2. Pulso & Produtividade,Data de calendário,Ordens com bipe de packed / HCs operantes (fixos presentes + diaristas),ordens/HC,higher_better,40,mart_kpi_daily,packed_productivity
+avg_waiting_time_min,Average Waiting Time,3. Pátio & Travessia,Data de calendário,Tempo médio do check-in do veículo na portaria até o início da descarga na doca,min,lower_better,45,mart_kpi_daily,avg_waiting_time_min
+lt_received_to_packed_h,Lead Time Received to Packed,3. Pátio & Travessia,Data do processamento do pacote,Primeiro bipe de received até o último bipe de packed,h,lower_better,4,mart_kpi_daily,lt_received_to_packed_h
+lt_arrived_to_packed_lh_h,Lead Time Arrived to Packed — LH (FMH + Intersoc),3. Pátio & Travessia,Data do processamento do pacote,Check-in da carreta LH no SOC até o último bipe de packed,h,lower_better,6,mart_kpi_daily,lt_arrived_to_packed_lh_h
+lt_arrived_to_packed_fm_h,Lead Time Arrived to Packed — FM Seller PUDO,3. Pátio & Travessia,Data do processamento do pacote,Check-in da van FM/PUDO no SOC até o último bipe de packed,h,lower_better,3,mart_kpi_daily,lt_arrived_to_packed_fm_h
+lt_received_to_handover_h,Lead Time Received to Handover,3. Pátio & Travessia,Data do processamento do pacote,Primeiro bipe de received até o último bipe de handover ao motorista,h,lower_better,16,mart_kpi_daily,lt_received_to_handover_h
+packed_on_time_pct,Packed on time,4. Janelas Fila & Backlog,Data de packed,Pacotes com packed antes do corte de doca do CPT / total de ordens,%,higher_better,97,mart_kpi_daily,packed_on_time_pct
+cpt_on_time_pct,CPT on Time,4. Janelas Fila & Backlog,Data de calendário,Ordens expedidas na viagem do CPT prometido / total de ordens expedidas,%,higher_better,95,mart_kpi_daily,cpt_on_time_pct
+fifo_broken_pct,% FIFO Broken,4. Janelas Fila & Backlog,Data de calendário,TOs expedidas depois de uma TO mais nova da mesma rota / total de TOs expedidas,%,lower_better,3,mart_kpi_daily,fifo_broken_pct
+backlog_inbounded_pct,% Backlog Inbounded,4. Janelas Fila & Backlog,Data de calendário,Backlog no fim do dia / volume de entrada (exclui dom 6h a seg 6h),%,lower_better,10,mart_kpi_daily,backlog_inbounded_pct
+backlog_outbounded_pct,% Backlog Outbounded,4. Janelas Fila & Backlog,Data de calendário,Backlog no fim do dia / volume de saída,%,lower_better,10,mart_kpi_daily,backlog_outbounded_pct
+spr,SPR (Shipment per Route),5. Frota & Ocupação,Data de calendário,Média de ordens transportadas por viagem,ordens/viagem,info,,mart_kpi_daily,spr
+opr_pct,OPR (Occupation per Route),5. Frota & Ocupação,D-1,Cubagem carregada / capacidade dos veículos alocados,%,higher_better,75,mart_kpi_daily,opr_pct
+lmh_cap_fulfillment_pct,LMH Cap Fulfillment (2h packed),5. Frota & Ocupação,W-1,Pacotes entregues ao LMH / cap diário do LMH (comparado à semana anterior),%,higher_better,95,mart_kpi_daily,lmh_cap_fulfillment_pct
+share_bulky_pct,Share of Parcels (Bulky),5. Frota & Ocupação,D-1,% de ordens indicadas pelo seller como Bulky (ver mart_share_of_parcels para PP/P/M/G),%,info,,mart_kpi_daily,share_bulky_pct
+loss_rate_pct,Total Loss & Loss Rate,6. Qualidade Perdas & Desvios,Data da baixa do loss,Pacotes baixados como perda (extravio) / total recebido no período,%,lower_better,0.03,mart_kpi_daily,loss_rate_pct
+damaged_rate_pct,Total Damaged & Damaged Rate,6. Qualidade Perdas & Desvios,Data da baixa do damaged,Pacotes baixados como damaged/disposed / total recebido no período,%,lower_better,0.3,mart_kpi_daily,damaged_rate_pct
+misrouting_pct,% Mis-routing,6. Qualidade Perdas & Desvios,Data de chegada errônea,Pacotes que chegaram na estação errada / total enviado,%,lower_better,0.2,mart_kpi_daily,misrouting_pct
+misscanning_pct,% Mis-scanning (SoC>LMH),6. Qualidade Perdas & Desvios,Data de recebimento do LMH,Pacotes recebidos no LMH sem bipe lh_transporting / total enviado,%,lower_better,0.3,mart_kpi_daily,misscanning_pct
+ltir,LTIR (Loss-Time Injury Rate),7. Segurança,Data de calendário,Acidentes com afastamento x 1.000.000 / horas-homem trabalhadas (HHT),taxa,lower_better,0,mart_kpi_daily,ltir
+spi_pct,SPI (Safety Performance Indicator),7. Segurança,Data de calendário,Rituais realizados / planejados (DSSMA + Ginástica Laboral + OPA + Safety Walk),%,higher_better,95,mart_kpi_daily,spi_pct

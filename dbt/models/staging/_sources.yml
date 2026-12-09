@@ -1,0 +1,37 @@
+# Fontes: o SQLite operacional anexado como `ops` pelo dbt-duckdb (ver profiles.yml).
+# Os testes aqui pegam problema na origem (chave duplicada, FK quebrada) antes de qualquer transformação.
+version: 2
+
+sources:
+  - name: ops
+    description: "Banco operacional (SQLite) do centro de triagem, anexado ao DuckDB como 'ops'."
+    database: ops
+    schema: main
+    tables:
+      - name: packages
+        description: "Um registro por pacote recebido no SOC."
+        columns:
+          - name: package_id
+            tests: [unique, not_null]
+      - name: package_events
+        description: "Bipes/eventos do pacote ao longo do fluxo."
+      - name: eha_cases
+        description: "Tratativas da Exception Handling Area (avarias e exceções)."
+        columns:
+          - name: case_id
+            tests: [unique, not_null]
+      - name: eha_ground_truth
+        description: "Gabarito dos casos simulados — usado só para medir a acurácia da IA."
+      - name: sellers
+      - name: routes
+      - name: operators
+      - name: conveyors
+      - name: dock_trips
+      - name: trip_packages
+      - name: inbound_trucks
+      - name: lmh_receipts
+      - name: workforce_daily
+      - name: safety_rituals
+      - name: safety_incidents
+      - name: alerts
+      - name: agent_runs

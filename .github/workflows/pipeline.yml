@@ -1,0 +1,54 @@
+# Pipeline de hora em hora: gera o retrato até "agora", reconstrói os marts, avalia os alertas e,
+# se houver GEMINI_API_KEY nos secrets, roda o autopiloto da IA (classificação de EHA + briefing).
+#
+# O runner não guarda estado entre execuções, então cada rodada regenera os 14 dias. O banco
+# resultante fica como artefato por 7 dias para quem quiser baixar e abrir o dashboard local.
+name: pipeline-horario
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # minuto 7 de cada hora (fora do pico de agendamentos do GitHub)
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline-horario
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci --prefix app
+
+      - name: Pipeline
+        run: |
+          args=""
+          if [ -n "$GEMINI_API_KEY" ]; then args="--with-agent"; fi
+          python scripts/run_pipeline.py $args
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soc-db
+          path: data/soc.db
+          retention-days: 7

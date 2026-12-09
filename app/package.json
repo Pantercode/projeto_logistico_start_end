@@ -1,0 +1,21 @@
+{
+  "name": "soc-flow-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App operacional do centro de triagem (Inbound, Esteiras, Outbound, EHA, Segurança) com agente de IA autônomo (Gemini) e harness de avaliação.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "eval": "node scripts/run_evals.js",
+    "eval:offline": "node scripts/run_evals.js --offline",
+    "autopilot": "node scripts/autopilot_once.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "zod": "^3.24.1"
+  }
+}

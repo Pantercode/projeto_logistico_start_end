@@ -1,0 +1,39 @@
+{
+  "_doc": "Casos de teste compartilhados entre Python (generator/tests) e Node (app/test) para garantir que as duas implementações das regras são idênticas.",
+  "classify_size": [
+    { "dim": [0.2, 15, 10, 5],     "expected": "PP",   "why": "envelope leve" },
+    { "dim": [0.5, 25, 20, 15],    "expected": "PP",   "why": "exatamente no limite PP" },
+    { "dim": [0.51, 20, 15, 10],   "expected": "P",    "why": "peso estoura PP" },
+    { "dim": [0.3, 30, 10, 5],     "expected": "P",    "why": "lado estoura PP" },
+    { "dim": [0.4, 24, 24, 24],    "expected": "P",    "why": "soma 72 estoura PP" },
+    { "dim": [1.8, 38, 30, 20],    "expected": "P",    "why": "caixa pequena dentro de todos os limites P" },
+    { "dim": [2.0, 40, 30, 30],    "expected": "P",    "why": "exatamente no limite P (soma 100)" },
+    { "dim": [1.5, 40, 35, 30],    "expected": "M",    "why": "soma 105 estoura P" },
+    { "dim": [8.0, 60, 50, 40],    "expected": "M",    "why": "caixa média" },
+    { "dim": [11.0, 50, 40, 30],   "expected": "G",    "why": "peso estoura M" },
+    { "dim": [25.0, 110, 80, 60],  "expected": "G",    "why": "caixa grande" },
+    { "dim": [31.0, 60, 60, 60],   "expected": "BULK", "why": "peso estoura G" },
+    { "dim": [75.0, 180, 70, 70],  "expected": "BULK", "why": "geladeira" },
+    { "dim": [12.0, 130, 80, 15],  "expected": "BULK", "why": "TV 55 polegadas (lado > 120)" }
+  ],
+  "shift_of": [
+    { "ts": "2026-12-01T05:59:00", "expected": "T3" },
+    { "ts": "2026-12-01T06:00:00", "expected": "T1" },
+    { "ts": "2026-12-01T13:59:00", "expected": "T1" },
+    { "ts": "2026-12-01T14:00:00", "expected": "T2" },
+    { "ts": "2026-12-01T21:59:00", "expected": "T2" },
+    { "ts": "2026-12-01T22:00:00", "expected": "T3" },
+    { "ts": "2026-12-01T00:30:00", "expected": "T3" }
+  ],
+  "promised_dispatch": [
+    { "received_at": "2026-12-01T10:00:00", "cutoff": "14:00", "expected": "2026-12-01T14:00:00" },
+    { "received_at": "2026-12-01T11:30:00", "cutoff": "14:00", "expected": "2026-12-02T14:00:00" },
+    { "received_at": "2026-12-01T23:00:00", "cutoff": "06:00", "expected": "2026-12-02T06:00:00" },
+    { "received_at": "2026-12-01T03:30:00", "cutoff": "06:00", "expected": "2026-12-02T06:00:00" }
+  ],
+  "next_departure": [
+    { "ready_at": "2026-12-01T13:20:00", "cutoff": "14:00", "expected": "2026-12-01T14:00:00" },
+    { "ready_at": "2026-12-01T13:31:00", "cutoff": "14:00", "expected": "2026-12-02T14:00:00" },
+    { "ready_at": "2026-12-01T22:00:00", "cutoff": "06:00", "expected": "2026-12-02T06:00:00" }
+  ]
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOC Flow — Operação do Centro de Triagem</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">SF</span>
+      <div>
+        <strong>SOC Flow</strong>
+        <small id="shift-badge">—</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <a data-view="painel" class="active">Painel ao vivo</a>
+      <a data-view="kpis">26 KPIs</a>
+      <div class="nav-group">Operação</div>
+      <a data-view="inbound">Inbound</a>
+      <a data-view="esteiras">Esteiras</a>
+      <a data-view="outbound">Outbound</a>
+      <a data-view="eha">EHA · Tratativas</a>
+      <a data-view="seguranca">Segurança (SPI)</a>
+      <div class="nav-group">Inteligência</div>
+      <a data-view="agente">Agente IA</a>
+      <a data-view="auditoria">Auditoria da IA</a>
+    </nav>
+    <div class="sidebar-foot" id="health">conectando…</div>
+  </aside>
+
+  <main>
+    <!-- PAINEL -->
+    <section id="view-painel" class="view active">
+      <header class="view-head"><h1>Painel ao vivo</h1><button class="ghost" data-refresh="painel">Atualizar</button></header>
+      <div class="tiles" id="live-tiles"></div>
+      <div class="grid-2">
+        <div class="card"><h3>Fila por esteira</h3><div id="live-queues"></div></div>
+        <div class="card"><h3>Backlog por hora (48h)</h3><div id="chart-backlog" class="chart"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Viagens em carregamento</h3><div id="live-trips"></div></div>
+        <div class="card"><h3>Alertas recentes</h3><div id="live-alerts"></div></div>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section id="view-kpis" class="view">
+      <header class="view-head"><h1>26 KPIs da operação</h1><span class="muted" id="kpi-date"></span></header>
+      <p class="muted">Fonte: marts validados pelo dbt. Clique num KPI para ver a série.</p>
+      <div id="kpi-pillars"></div>
+      <div class="card"><h3 id="kpi-series-title">Série</h3><div id="chart-kpi" class="chart"></div></div>
+    </section>
+
+    <!-- INBOUND -->
+    <section id="view-inbound" class="view">
+      <header class="view-head"><h1>Inbound · Recebimento</h1></header>
+      <div class="grid-2">
+        <form class="card form" id="form-receive">
+          <h3>Bipar recebimento</h3>
+          <label>Seller<select name="sellerId" required></select></label>
+          <label>Rota de destino<select name="routeId" required></select></label>
+          <div class="row">
+            <label>Peso (kg)<input name="weightKg" type="number" step="0.01" min="0.01" required /></label>
+            <label>Comp. (cm)<input name="lengthCm" type="number" step="0.1" min="0.1" required /></label>
+            <label>Larg. (cm)<input name="widthCm" type="number" step="0.1" min="0.1" required /></label>
+            <label>Alt. (cm)<input name="heightCm" type="number" step="0.1" min="0.1" required /></label>
+          </div>
+          <div class="row">
+            <label>Tamanho declarado pelo seller<select name="sellerDeclaredSize"><option value="">—</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>BULK</option></select></label>
+            <label>Valor declarado (R$)<input name="declaredValue" type="number" step="0.01" min="0" /></label>
+          </div>
+          <label>Produto<input name="productName" maxlength="120" placeholder="ex.: Geladeira frost free 375 L" /></label>
+          <label class="check"><input type="checkbox" name="isFragile" /> Frágil</label>
+          <div class="preview" id="size-preview">Informe peso e medidas para ver a classe e a esteira.</div>
+          <button type="submit">Receber pacote</button>
+          <div class="result" id="receive-result"></div>
+        </form>
+        <div class="card"><h3>Últimos recebidos</h3><div id="recent-inbound"></div></div>
+      </div>
+    </section>
+
+    <!-- ESTEIRAS -->
+    <section id="view-esteiras" class="view">
+      <header class="view-head"><h1>Esteiras · Indução e triagem</h1>
+        <select id="conveyor-select"></select></header>
+      <p class="muted">PP/P vão para o sorter, M e G para esteiras próprias e Bulk (geladeira, TV, móveis) para o fluxo manual.</p>
+      <div class="card"><div id="conveyor-queue"></div></div>
+    </section>
+
+    <!-- OUTBOUND -->
+    <section id="view-outbound" class="view">
+      <header class="view-head"><h1>Outbound · Handover e expedição</h1></header>
+      <div class="grid-2">
+        <div class="card"><h3>Prontos para carregar (packed)</h3><select id="ready-route"><option value="">Todas as rotas</option></select><div id="ready-list"></div></div>
+        <div class="card"><h3>Viagens abertas</h3><div id="trip-list"></div></div>
+      </div>
+    </section>
+
+    <!-- EHA -->
+    <section id="view-eha" class="view">
+      <header class="view-head"><h1>EHA · Exception Handling Area</h1>
+        <div><select id="eha-filter"><option value="ABERTOS">Não resolvidos</option><option value="AGUARDANDO_HUMANO">Aguardando humano</option><option value="RESOLVIDO">Resolvidos</option></select>
+        <button id="btn-autopilot">Rodar autopiloto da IA</button></div></header>
+      <div class="grid-2 wide-left">
+        <div class="card"><div id="eha-list"></div></div>
+        <div>
+          <form class="card form" id="form-eha">
+            <h3>Abrir tratativa</h3>
+            <label>Pacote (ID ou rastreio)<input name="packageId" required /></label>
+            <label>Motivo<select name="reason"><option>AVARIA</option><option>EMBALAGEM_INADEQUADA</option><option>ETIQUETA_ILEGIVEL</option><option>MISSORT</option><option>DIVERGENCIA_PESO</option><option>EXTRAVIO</option><option>SEM_ROTA</option></select></label>
+            <label>O que aconteceu (onde, como, evidências)<textarea name="description" rows="4" minlength="15" required></textarea></label>
+            <label>Foto da avaria (opcional — a IA analisa)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></label>
+            <button type="submit">Abrir caso</button>
+            <div class="result" id="eha-result"></div>
+          </form>
+          <div class="card" id="eha-detail"><p class="muted">Selecione um caso.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEGURANÇA -->
+    <section id="view-seguranca" class="view">
+      <header class="view-head"><h1>Segurança · Checklist SPI</h1></header>
+      <p class="muted">Rituais preventivos do turno (DSSMA, Ginástica Laboral, OPA, Safety Walk). Alimentam o SPI; ocorrências com afastamento alimentam o LTIR.</p>
+      <div class="grid-2">
+        <div class="card"><h3>Checklist do turno <span id="spi-shift"></span></h3><div id="ritual-list"></div></div>
+        <form class="card form" id="form-incident">
+          <h3>Registrar ocorrência</h3>
+          <label>Tipo<select name="incidentType"><option>QUASE_ACIDENTE</option><option>SEM_AFASTAMENTO</option><option>COM_AFASTAMENTO</option></select></label>
+          <label>Área<select name="area"><option>Doca inbound</option><option>Indução</option><option>Sorter</option><option>Esteira G</option><option>Linha Bulk</option><option>Staging</option><option>Doca outbound</option><option>Pátio</option></select></label>
+          <label>Descrição<textarea name="description" rows="3" minlength="10" required></textarea></label>
+          <label>Dias de afastamento<input name="daysLost" type="number" min="0" value="0" /></label>
+          <button type="submit">Registrar</button>
+          <div class="result" id="incident-result"></div>
+          <h3>Últimas ocorrências</h3><div id="incident-list"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- AGENTE -->
+    <section id="view-agente" class="view">
+      <header class="view-head"><h1>Agente de operações (IA)</h1><span class="muted" id="agent-mode"></span></header>
+      <div class="chat card">
+        <div id="chat-log"></div>
+        <div class="suggestions">
+          <button class="chip">Por que o CPT on time caiu no turno da noite?</button>
+          <button class="chip">Quais KPIs estão críticos e o que fazer agora?</button>
+          <button class="chip">Quais rotas estão batendo lata (OPR baixo)?</button>
+          <button class="chip">Classifique os casos de EHA em aberto</button>
+          <button class="chip">Quais sellers mais geram avaria por embalagem?</button>
+        </div>
+        <form id="form-chat"><input name="message" placeholder="Pergunte sobre a operação ou peça uma ação…" autocomplete="off" required /><button type="submit">Enviar</button></form>
+      </div>
+    </section>
+
+    <!-- AUDITORIA -->
+    <section id="view-auditoria" class="view">
+      <header class="view-head"><h1>Auditoria da IA</h1><button class="ghost" data-refresh="auditoria">Atualizar</button></header>
+      <div class="grid-2">
+        <div class="card"><h3>Acurácia medida (contra gabarito)</h3><div id="ai-accuracy"></div></div>
+        <div class="card"><h3>Execuções do agente</h3><div id="agent-runs"></div></div>
+      </div>
+      <div class="card"><h3>Passos da execução</h3><div id="run-steps"><p class="muted">Selecione uma execução.</p></div></div>
+    </section>
+  </main>
+  <div id="toast"></div>
+</body>
+</html>

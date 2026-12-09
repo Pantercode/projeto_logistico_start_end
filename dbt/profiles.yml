@@ -1,0 +1,23 @@
+# Use com:  DBT_PROFILES_DIR=dbt  (ou --profiles-dir dbt)
+soc_flow:
+  target: dev
+  outputs:
+    # 100% open source e local: DuckDB lendo o SQLite operacional
+    dev:
+      type: duckdb
+      path: "{{ env_var('SOC_WAREHOUSE_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
+      extensions: [sqlite]
+      attach:
+        - path: "{{ env_var('SOC_DB_PATH', '../data/soc.db') }}"
+          type: sqlite
+          alias: ops
+
+    # opcional: mesmo projeto no BigQuery (requer dbt-bigquery e dados carregados no dataset raw)
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'seu-projeto') }}"
+      dataset: soc_flow
+      location: US
+      threads: 4

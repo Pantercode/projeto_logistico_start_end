@@ -1,0 +1,10 @@
+# Python 3.12 — gerador, dbt, alertas, dashboard e servidor MCP
+dbt-core>=1.10,<2
+dbt-duckdb>=1.9,<2
+duckdb>=1.2
+pandas>=2.2
+requests>=2.32
+dash>=3.0
+plotly>=6.0
+mcp>=2.0,<3
+pytest>=8.0

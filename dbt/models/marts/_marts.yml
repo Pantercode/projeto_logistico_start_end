@@ -1,0 +1,152 @@
+# Contratos e testes dos marts. Se qualquer teste daqui falhar, o on-run-end não publica nada no SQLite
+# e o dashboard, os alertas e o MCP continuam lendo a última versão boa.
+version: 2
+
+models:
+  - name: mart_kpi_long
+    description: "Os 26 KPIs do SOC em formato longo, com meta e farol (OK / ATENCAO / CRITICO). Fonte do dashboard, alertas e agente."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: kpi_date
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: kpi_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        tests:
+          - relationships: {to: ref('kpi_catalog'), field: kpi_id}
+      - name: kpi_name
+        data_type: varchar
+      - name: pillar
+        data_type: varchar
+      - name: unit
+        data_type: varchar
+      - name: direction
+        data_type: varchar
+        tests:
+          - accepted_values: {values: ['higher_better', 'lower_better', 'info']}
+      - name: target
+        data_type: double
+      - name: value
+        data_type: double
+      - name: status
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values: {values: ['OK', 'ATENCAO', 'CRITICO', 'INFO', 'SEM_DADO']}
+    tests:
+      - dbt_utils_free_unique_combination:
+          columns: ['kpi_date', 'kpi_id']
+
+  - name: mart_kpi_daily
+    description: "Uma linha por dia com os 26 KPIs e volumes de apoio."
+    columns:
+      - name: kpi_date
+        tests: [unique, not_null]
+      - name: absenteeism_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: daily_workers_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: turnover_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: packed_on_time_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: cpt_on_time_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: fifo_broken_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: opr_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: misrouting_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: misscanning_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: spi_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+      - name: avg_waiting_time_min
+        tests: [{value_between: {min_value: 0, max_value: 1440}}]
+      - name: lt_received_to_packed_h
+        tests: [{value_between: {min_value: 0, max_value: 240}}]
+      - name: processed_ado
+        tests: [not_null, {value_between: {min_value: 0, max_value: 1000000}}]
+      - name: ltir
+        tests: [{value_between: {min_value: 0, max_value: 100000}}]
+
+  - name: mart_kpi_shift_daily
+    columns:
+      - name: shift
+        tests: [{accepted_values: {values: ['T1', 'T2', 'T3']}}]
+    tests:
+      - dbt_utils_free_unique_combination:
+          columns: ['shift_date', 'shift']
+
+  - name: mart_backlog_hourly
+    description: "Backlog (recebido sem packed) ao fim de cada hora, por classe de tamanho e envelhecido > 6h."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: hour_start
+        data_type: timestamp
+        constraints: [{type: not_null}]
+        tests: [unique]
+      - name: hour_end
+        data_type: timestamp
+      - name: shift
+        data_type: varchar
+      - name: backlog_total
+        data_type: bigint
+        tests: [{value_between: {min_value: 0, max_value: 1000000}}]
+      - name: backlog_pp_p
+        data_type: bigint
+      - name: backlog_m
+        data_type: bigint
+      - name: backlog_g
+        data_type: bigint
+      - name: backlog_bulk
+        data_type: bigint
+      - name: backlog_aged
+        data_type: bigint
+
+  - name: fct_packages
+    description: "Fato de pacotes com todos os marcos do ciclo de vida."
+    columns:
+      - name: package_id
+        tests: [unique, not_null]
+      - name: route_id
+        tests:
+          - relationships: {to: ref('dim_route'), field: route_id}
+      - name: size_class
+        tests: [{accepted_values: {values: ['PP', 'P', 'M', 'G', 'BULK']}}]
+      - name: last_packed_at
+        tests: [{not_before: {reference_column: received_at}}]
+      - name: lh_transporting_at
+        tests: [{not_before: {reference_column: received_at}}]
+
+  - name: mart_eha_breakdown
+    columns:
+      - name: responsibility
+        tests:
+          - accepted_values: {values: ['OPERACAO', 'SELLER', 'TRANSPORTADORA', 'INDETERMINADO', 'NAO_CLASSIFICADO']}
+
+  - name: mart_route_daily
+    columns:
+      - name: opr_pct
+        tests: [{value_between: {min_value: 0, max_value: 100}}]
+
+  - name: mart_seller_offenders
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: dim_route
+    columns:
+      - name: route_id
+        tests: [unique, not_null]
+
+seeds:
+  - name: kpi_catalog
+    description: "Catálogo dos 26 KPIs operacionais: pilar, data de referência, lógica, unidade, direção e meta."
+    columns:
+      - name: kpi_id
+        tests: [unique, not_null]

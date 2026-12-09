@@ -1,0 +1,55 @@
+{
+  "_doc": "Fonte única de regras de negócio. Lida pelo gerador Python, app Node, automação de alertas e servidor MCP. Alterar aqui muda o comportamento de todo o sistema.",
+  "size_classes": [
+    { "code": "PP",   "label": "Pequeno-pequeno", "max_weight_kg": 0.5,  "max_side_cm": 25,  "max_sum_cm": 60,  "conveyor": "ESTEIRA_SORTER" },
+    { "code": "P",    "label": "Pequeno",         "max_weight_kg": 2.0,  "max_side_cm": 40,  "max_sum_cm": 100, "conveyor": "ESTEIRA_SORTER" },
+    { "code": "M",    "label": "Médio",           "max_weight_kg": 10.0, "max_side_cm": 70,  "max_sum_cm": 170, "conveyor": "ESTEIRA_M" },
+    { "code": "G",    "label": "Grande",          "max_weight_kg": 30.0, "max_side_cm": 120, "max_sum_cm": 260, "conveyor": "ESTEIRA_G" },
+    { "code": "BULK", "label": "Bulk / volumoso (geladeira, TV, móveis)", "max_weight_kg": null, "max_side_cm": null, "max_sum_cm": null, "conveyor": "LINHA_BULK" }
+  ],
+  "conveyors": [
+    { "conveyor_id": "ESTEIRA_SORTER", "conveyor_name": "Sorter cross-belt (PP/P)", "size_classes": "PP,P", "capacity_per_hour": 2400 },
+    { "conveyor_id": "ESTEIRA_M",      "conveyor_name": "Esteira M",                "size_classes": "M",    "capacity_per_hour": 900 },
+    { "conveyor_id": "ESTEIRA_G",      "conveyor_name": "Esteira G (roletes)",      "size_classes": "G",    "capacity_per_hour": 300 },
+    { "conveyor_id": "LINHA_BULK",     "conveyor_name": "Fluxo manual Bulk (paleteira/empilhadeira)", "size_classes": "BULK", "capacity_per_hour": 60 }
+  ],
+  "shifts": [
+    { "code": "T1", "start": "06:00", "end": "14:00" },
+    { "code": "T2", "start": "14:00", "end": "22:00" },
+    { "code": "T3", "start": "22:00", "end": "06:00" }
+  ],
+  "vehicles": {
+    "VAN":       { "capacity_m3": 10,  "max_kg": 1500 },
+    "TRUCK_3_4": { "capacity_m3": 24,  "max_kg": 4000 },
+    "TOCO":      { "capacity_m3": 42,  "max_kg": 6000 },
+    "CARRETA":   { "capacity_m3": 90,  "max_kg": 25000 }
+  },
+  "sla": {
+    "min_processing_hours": 3,
+    "dock_cutoff_minutes_before_departure": 30,
+    "on_time_departure_tolerance_minutes": 15,
+    "at_risk_window_hours": 2
+  },
+  "alerts": {
+    "backlog_max_packages": 600,
+    "backlog_max_age_hours": 6,
+    "sla_at_risk_min_packages": 50,
+    "damage_rate_max_pct": 1.2,
+    "missort_rate_max_pct": 2.0,
+    "eha_case_max_age_hours": 24,
+    "dedup_minutes": 60
+  },
+  "eha": {
+    "auto_close_min_confidence": 0.85,
+    "self_consistency_samples": 3,
+    "cost_per_resolution": {
+      "REEMBALAR_E_SEGUIR": 6.5,
+      "REETIQUETAR": 1.2,
+      "RETRIAR": 0.8,
+      "DEVOLVER_SELLER": 18.0,
+      "DESCARTE": 4.0,
+      "INDENIZAR": null,
+      "AGUARDANDO_ANALISE": 0
+    }
+  }
+}

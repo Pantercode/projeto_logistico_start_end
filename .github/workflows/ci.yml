@@ -1,0 +1,52 @@
+# Roda em todo push e PR. Sem chave do Gemini: o eval é o das regras (offline).
+# Ordem pensada para falhar cedo: testes unitários primeiro, pipeline completo depois.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci --prefix app
+
+      - name: Testes Python (regras, simulação, catálogo, alertas, MCP)
+        run: pytest
+
+      - name: Testes Node (domínio, harness do agente)
+        run: npm test --prefix app
+
+      # --now fixo: o mesmo retrato a cada execução, então uma mudança no gerador aparece como diferença real
+      - name: Pipeline completo (gerador + dbt build + alertas)
+        run: python scripts/run_pipeline.py --days 7 --now "2026-12-09 10:00"
+
+      - name: Eval da classificação de EHA (regras, gabarito + 200 casos simulados)
+        working-directory: app
+        run: node scripts/run_evals.js --offline --sim 200 --min-acc 0.9
+
+      - name: Guarda o relatório do eval
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: data/eval_reports/
+          if-no-files-found: ignore
